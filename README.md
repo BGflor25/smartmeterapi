@@ -115,7 +115,11 @@ All supported properties: `rated_power`, `input_power`, `active_power`, `reactiv
 { "distance": 20 }
 ```
 
-The API stores `distance / WaterSoftenerMaxDepth` as `capacity`. With a max depth of 80, a distance of 20 gives `0.25`.
+The API converts the distance to a fill percentage between `WaterSoftener:MinDistance` (full tank, `100.00`) and `WaterSoftener:MaxDistance` (empty tank, `0.00`), clamped to 0–100 and rounded to 2 decimals, and stores it as `capacity`:
+
+`capacity = (MaxDistance - distance) / (MaxDistance - MinDistance) * 100`
+
+With a min of 10 and a max of 80, a distance of 20 gives `85.71`.
 
 ## InfluxDB data model
 
@@ -127,7 +131,7 @@ The InfluxDB server sets the timestamp when it receives the write. The device's 
 | `PvBucket` | `pv_installation` | Same names as the JSON properties above (only the fields that are present) |
 | `WaterSoftenerCapacityBucket` | `water_softener_data` | `capacity` |
 
-> **Migration note:** before the refactor, `meter_data.total_power_delivery` held a broken string value (a .NET type name). It is no longer written. The numeric value of OBIS `1-0:1.4.0` is now stored as **`total_power_export`**. `Pv_power_delivery` was always `0` and has been removed. Update any dashboards that used these fields.
+> **Migration note:** before the refactor, `meter_data.total_power_delivery` held a broken string value (a .NET type name). It is no longer written. The numeric value of OBIS `1-0:1.4.0` is now stored as **`total_power_export`**. `Pv_power_delivery` was always `0` and has been removed. Update any dashboards that used these fields. `water_softener_data.capacity` changed from a `distance / max` ratio (0–1) to a fill percentage (0–100, full = 100), and `InfluxDB:WaterSoftenerMaxDepth` was replaced by `WaterSoftener:MinDistance` / `WaterSoftener:MaxDistance`.
 
 ## Configuration
 
@@ -141,7 +145,8 @@ Settings are read from `appsettings.json`, environment variables and user secret
 | `InfluxDB:SmartMeterBucket` | `InfluxDB__SmartMeterBucket` | Bucket for smart meter data |
 | `InfluxDB:PvBucket` | `InfluxDB__PvBucket` | Bucket for PV data |
 | `InfluxDB:WaterSoftenerCapacityBucket` | `InfluxDB__WaterSoftenerCapacityBucket` | Bucket for water softener data |
-| `InfluxDB:WaterSoftenerMaxDepth` | `InfluxDB__WaterSoftenerMaxDepth` | Sensor distance for an empty tank (must be > 0) |
+| `WaterSoftener:MinDistance` | `WaterSoftener__MinDistance` | Sensor distance for a full tank (100%), must be >= 0 |
+| `WaterSoftener:MaxDistance` | `WaterSoftener__MaxDistance` | Sensor distance for an empty tank (0%), must be > `MinDistance` |
 | `Serilog:*` | `Serilog__MinimumLevel__Default`, … | Logging, see [Serilog.Settings.Configuration](https://github.com/serilog/serilog-settings-configuration) |
 
 All settings are validated at startup. If any are missing or invalid, the app stops with a clear error message and does not start with a broken configuration.
@@ -168,7 +173,8 @@ dotnet user-secrets set "InfluxDB:Org" "home"
 dotnet user-secrets set "InfluxDB:SmartMeterBucket" "smartmeter"
 dotnet user-secrets set "InfluxDB:PvBucket" "pv"
 dotnet user-secrets set "InfluxDB:WaterSoftenerCapacityBucket" "watersoftener"
-dotnet user-secrets set "InfluxDB:WaterSoftenerMaxDepth" "80"
+dotnet user-secrets set "WaterSoftener:MinDistance" "10"
+dotnet user-secrets set "WaterSoftener:MaxDistance" "80"
 
 dotnet run --launch-profile http
 ```
@@ -187,7 +193,8 @@ docker run -d --name smartmeterapi -p 8080:8080 \
   -e InfluxDB__SmartMeterBucket=smartmeter \
   -e InfluxDB__PvBucket=pv \
   -e InfluxDB__WaterSoftenerCapacityBucket=watersoftener \
-  -e InfluxDB__WaterSoftenerMaxDepth=80 \
+  -e WaterSoftener__MinDistance=10 \
+  -e WaterSoftener__MaxDistance=80 \
   ghcr.io/bgflor25/smartmeterapi:latest
 ```
 

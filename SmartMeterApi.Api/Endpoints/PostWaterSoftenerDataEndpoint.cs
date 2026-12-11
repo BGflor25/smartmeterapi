@@ -13,7 +13,7 @@ public sealed class PostWaterSoftenerDataEndpoint(ISender sender) : Endpoint<Wat
         Summary(s =>
         {
             s.Summary = "Upload a water softener salt-level distance reading";
-            s.Description = "Converts the distance to a ratio of the configured max depth and writes it to `water_softener_data`.";
+            s.Description = "Converts the distance to a fill percentage (0.00–100.00) between the configured min (full) and max (empty) distance and writes it to `water_softener_data`.";
             s.Responses[204] = "Reading stored";
         });
     }

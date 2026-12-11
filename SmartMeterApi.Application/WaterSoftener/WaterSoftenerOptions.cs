@@ -2,9 +2,26 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SmartMeterApi.Application.WaterSoftener;
 
-public sealed class WaterSoftenerOptions
+/// <summary>Bound from the <c>WaterSoftener</c> configuration section (env: <c>WaterSoftener__MinDistance</c>, <c>WaterSoftener__MaxDistance</c>).</summary>
+public sealed class WaterSoftenerOptions : IValidatableObject
 {
-    /// <summary>Distance (same unit as the sensor) from the sensor to the bottom of an empty salt tank.</summary>
-    [Range(double.Epsilon, double.MaxValue, ErrorMessage = "WaterSoftenerMaxDepth must be greater than zero.")]
-    public double MaxDepth { get; set; }
+    public const string SectionName = "WaterSoftener";
+
+    /// <summary>Sensor distance when the salt tank is full (reported as 100%).</summary>
+    [Range(0, double.MaxValue, ErrorMessage = "WaterSoftener:MinDistance must be zero or greater.")]
+    public double MinDistance { get; set; }
+
+    /// <summary>Sensor distance when the salt tank is empty (reported as 0%).</summary>
+    [Range(double.Epsilon, double.MaxValue, ErrorMessage = "WaterSoftener:MaxDistance must be greater than zero.")]
+    public double MaxDistance { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (MaxDistance <= MinDistance)
+        {
+            yield return new ValidationResult(
+                "WaterSoftener:MaxDistance must be greater than WaterSoftener:MinDistance.",
+                [nameof(MinDistance), nameof(MaxDistance)]);
+        }
+    }
 }
