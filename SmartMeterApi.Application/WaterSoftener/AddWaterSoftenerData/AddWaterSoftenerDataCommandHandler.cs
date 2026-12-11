@@ -13,9 +13,10 @@ internal sealed class AddWaterSoftenerDataCommandHandler(
 {
     public async Task Handle(AddWaterSoftenerDataCommand request, CancellationToken cancellationToken)
     {
-        var capacity = WaterSoftenerCapacity.FromDistance(request.Data.Distance, options.Value.MaxDepth);
+        var settings = options.Value;
+        var capacity = WaterSoftenerCapacity.FromDistance(request.Data.Distance, settings.MinDistance, settings.MaxDistance);
 
         await writer.WriteWaterSoftenerDataAsync(capacity, cancellationToken);
-        logger.LogInformation("Water softener data written (ratio {Ratio:F3})", capacity.Ratio);
+        logger.LogInformation("Water softener data written ({Percentage:F2}%)", capacity.Percentage);
     }
 }

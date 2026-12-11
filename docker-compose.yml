@@ -13,4 +13,5 @@ services:
       - InfluxDB__SmartMeterBucket=${INFLUXDB_SMARTMETER_BUCKET}
       - InfluxDB__PvBucket=${INFLUXDB_PV_BUCKET}
       - InfluxDB__WaterSoftenerCapacityBucket=${INFLUXDB_WATERSOFTENER_BUCKET}
-      - InfluxDB__WaterSoftenerMaxDepth=${WATERSOFTENER_MAX_DEPTH}
+      - WaterSoftener__MinDistance=${WATERSOFTENER_MIN_DISTANCE}
+      - WaterSoftener__MaxDistance=${WATERSOFTENER_MAX_DISTANCE}

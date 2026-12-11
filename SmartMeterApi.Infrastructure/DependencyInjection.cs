@@ -11,9 +11,6 @@ namespace SmartMeterApi.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Configuration key kept for backwards compatibility with existing deployments.</summary>
-    public const string WaterSoftenerMaxDepthKey = "InfluxDB:WaterSoftenerMaxDepth";
-
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<InfluxDbOptions>()
@@ -22,7 +19,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddOptions<WaterSoftenerOptions>()
-            .Configure(o => o.MaxDepth = configuration.GetValue<double>(WaterSoftenerMaxDepthKey))
+            .Bind(configuration.GetSection(WaterSoftenerOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 

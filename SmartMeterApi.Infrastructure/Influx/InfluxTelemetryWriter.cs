@@ -79,7 +79,7 @@ internal sealed class InfluxTelemetryWriter(InfluxDBClient client, IOptions<Infl
 
     internal static PointData ToPoint(WaterSoftenerCapacity data) =>
         PointData.Measurement(WaterSoftenerMeasurement)
-            .Field("capacity", data.Ratio);
+            .Field("capacity", data.Percentage);
 
     private Task WriteAsync(PointData point, string bucket, CancellationToken cancellationToken) =>
         client.GetWriteApiAsync().WritePointAsync(point, bucket, _options.Org, cancellationToken);
