@@ -20,7 +20,10 @@ public sealed class PostPvInstallationDataEndpoint(ISender sender) : Endpoint<Pv
 
     public override async Task HandleAsync(PvInstallationDataRequest req, CancellationToken ct)
     {
-        await sender.Send(new AddPvInstallationDataCommand(req), ct);
+        // Not linked to the request-abort token: once a reading has arrived, store it even if the
+        // device hangs up early (e.g. it times out during a slow cold start). The InfluxDB client
+        // enforces its own write timeout.
+        await sender.Send(new AddPvInstallationDataCommand(req), CancellationToken.None);
         await Send.NoContentAsync(ct);
     }
 }
